@@ -39,6 +39,12 @@
   c.textContent = path;
   p.appendChild(c);
   msg.textContent = 'Obsidian으로 넘기는 중입니다. 열리지 않으면 아래 버튼을 누르세요.';
+  // Obsidian이 열려 이 창이 포커스를 잃으면 탭을 닫는다(링크로 열린 새 탭 = 기록 1개라 스크립트로 닫을 수 있음).
+  var armed = false;
+  var arm = function () { armed = true; setTimeout(function () { armed = false; }, 4000); };
+  window.addEventListener('blur', function () { if (armed) { setTimeout(function () { window.close(); }, 300); } });
+  go.addEventListener('click', arm);
+  arm();
   location.href = uri;
 })();
 </script>
