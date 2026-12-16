@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Obsidian에서 열기</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 16px; line-height: 1.5; color: #222; }
+  a.btn { display: inline-block; padding: 12px 20px; border-radius: 999px; background: #7c3aed; color: #fff; text-decoration: none; font-weight: 700; }
+  code { word-break: break-all; background: #f3f3f3; padding: 2px 6px; border-radius: 6px; }
+  .dim { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Obsidian에서 열기</h1>
+<p id="msg" class="dim">경로를 읽는 중입니다.</p>
+<p><a id="go" class="btn" href="#" hidden>Obsidian에서 열기</a></p>
+<p id="path" class="dim"></p>
+<script>
+(function () {
+  // 주소의 # 뒤 = 볼트 상대경로(서버로 전송되지 않음). 볼트는 고정, 스킴도 고정이라 다른 곳으로 넘기지 못한다.
+  var VAULT = 'think-tank';
+  var raw = location.hash.slice(1);
+  var path = '';
+  try { path = decodeURIComponent(raw); } catch (e) { path = ''; }
+  path = path.replace(/^\/+/, '');
+  var ok = path && !/(^|\/)\.\.(\/|$)/.test(path) && !/^[a-zA-Z]:/.test(path) && path.indexOf('\\') < 0;
+  var msg = document.getElementById('msg');
+  if (!ok) { msg.textContent = '열 파일 경로가 없거나 올바르지 않습니다.'; return; }
+  var uri = 'obsidian://open?vault=' + encodeURIComponent(VAULT) + '&file=' + encodeURIComponent(path.replace(/\.md$/, ''));
+  var go = document.getElementById('go');
+  go.href = uri;
+  go.hidden = false;
+  var p = document.getElementById('path');
+  p.textContent = '파일: ';
+  var c = document.createElement('code');
+  c.textContent = path;
+  p.appendChild(c);
+  msg.textContent = 'Obsidian으로 넘기는 중입니다. 열리지 않으면 아래 버튼을 누르세요.';
+  location.href = uri;
+})();
+</script>
+</body>
+</html>
