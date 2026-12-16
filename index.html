@@ -18,6 +18,8 @@
 <p id="msg" class="dim">경로를 읽는 중입니다.</p>
 <p><a id="go" class="btn" href="#" hidden>Obsidian에서 열기</a></p>
 <p id="path" class="dim"></p>
+<p id="st" class="dim">상태: 시작</p>
+<p class="dim">v3</p>
 <script>
 (function () {
   // 주소의 # 뒤 = 볼트 상대경로(서버로 전송되지 않음). 볼트는 고정, 스킴도 고정이라 다른 곳으로 넘기지 못한다.
@@ -40,12 +42,23 @@
   p.appendChild(c);
   msg.textContent = 'Obsidian으로 넘기는 중입니다. 열리지 않으면 아래 버튼을 누르세요.';
   // Obsidian이 열려 이 창이 포커스를 잃으면 탭을 닫는다(링크로 열린 새 탭 = 기록 1개라 스크립트로 닫을 수 있음).
-  var armed = false;
+  var armed = false, st = document.getElementById('st');
   var arm = function () { armed = true; setTimeout(function () { armed = false; }, 4000); };
-  window.addEventListener('blur', function () { if (armed) { setTimeout(function () { window.close(); }, 300); } });
+  var shut = function (why) {
+    if (!armed) return;
+    armed = false;
+    st.textContent = '상태: Obsidian 열림 감지(' + why + '), 탭 닫는 중';
+    setTimeout(function () {
+      window.close();
+      setTimeout(function () { st.textContent = '상태: Obsidian은 열렸고 브라우저가 탭 닫기를 막았습니다(' + why + ')'; }, 500);
+    }, 300);
+  };
+  window.addEventListener('blur', function () { shut('blur'); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) shut('hidden'); });
   go.addEventListener('click', arm);
   arm();
   location.href = uri;
+  setTimeout(function () { if (armed) st.textContent = '상태: 자동으로 넘기지 못했습니다. 버튼을 누르세요'; }, 2500);
 })();
 </script>
 </body>
